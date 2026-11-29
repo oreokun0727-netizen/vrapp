@@ -1,33 +1,836 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#dff4ff"><title>My Vision XR</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#e8f8ff">
+<title>My Vision XR</title>
+
 <style>
-:root{--glass:rgba(255,255,255,.72);--line:rgba(255,255,255,.9);--blue:#3688e8;--ink:#183451}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:linear-gradient(135deg,#d9f3ff,#e9e4ff 55%,#fff2e8)}button,a{font:inherit}button{border:0;cursor:pointer;color:#17456d;background:rgba(255,255,255,.8);border:1px solid #fff;border-radius:15px;padding:11px 14px;box-shadow:0 5px 18px #5287aa20}button:active{transform:scale(.97)}#camera,#sceneCanvas{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}#camera{display:none}#sceneCanvas{z-index:0;opacity:0;pointer-events:none}#wash{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.28),rgba(211,237,255,.38));pointer-events:none}header{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{font-weight:850;letter-spacing:2px;font-size:13px;color:#23659b}.brand span{color:#6f9fff}#status{font-size:10px;background:#ffffffb8;border:1px solid white;border-radius:30px;padding:9px 12px;color:#3e7098;backdrop-filter:blur(18px)}#home{position:absolute;z-index:3;inset:0;display:flex;align-items:center;justify-content:center;padding:95px 15px 105px}.layout{width:min(900px,100%);display:grid;grid-template-columns:1.15fr .85fr;grid-template-rows:minmax(170px,1fr) minmax(150px,.85fr);gap:14px}.glass{background:var(--glass);border:1px solid var(--line);border-radius:25px;box-shadow:0 18px 55px #548bb52b,inset 0 1px 0 #fff;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:18px;min-width:0;overflow:hidden}.glass h2{font-size:12px;letter-spacing:1.5px;margin:0 0 13px;color:#3975a5}.hero{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between}.eyebrow{font-size:10px;letter-spacing:3px;color:#6494bd}.hero h1{font-size:clamp(28px,6vw,54px);line-height:1.12;margin:10px 0;color:#1b4d76}.hero h1 span{color:#5c9dea}.hero p,.muted{font-size:12px;line-height:1.7;color:#64839d}.clock{font-size:clamp(30px,6vw,54px);font-weight:250;letter-spacing:1px;color:#3475ad}.date{font-size:11px;color:#7193ad}.bookmark-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.bookmark{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:75px;text-decoration:none;color:#285b83;background:#ffffffb8;border:1px solid white;border-radius:16px;font-size:10px;font-weight:700;box-shadow:0 5px 15px #548bb51a}.bookmark .ico{font-size:23px}.note{grid-column:2}.note p{font-size:11px;color:#64839d;line-height:1.7;margin:8px 0}.dock{position:absolute;z-index:7;left:10px;right:10px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.dock button{font-size:11px}.primary{background:linear-gradient(135deg,#4d9ef0,#8c8af4);color:white;border:1px solid #ffffffa8}.overlay{position:fixed;z-index:20;inset:0;background:#23415c66;display:grid;place-items:center;padding:18px}.overlay.hidden{display:none}.dialog{width:min(430px,100%);background:#f6fcff;border:1px solid white;border-radius:24px;padding:22px;box-shadow:0 20px 70px #1d527744;position:relative}.dialog h2{margin:0 0 12px}.dialog p{font-size:13px;line-height:1.7;color:#55758e}.x{position:absolute;right:12px;top:10px;padding:6px 11px}.bookmark-form{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}.bookmark-form input{min-width:0;flex:1;padding:11px;border:1px solid #c5ddec;border-radius:12px;background:white;color:#183451}.bookmark-list{max-height:38vh;overflow:auto;display:grid;gap:7px;margin-top:12px}.bookmark-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eaf6ff;padding:9px 11px;border-radius:12px;font-size:12px}.bookmark-row a{color:#286da7;overflow-wrap:anywhere}.bookmark-row button{padding:5px 9px}.vr{position:fixed;z-index:4;inset:0;display:none;grid-template-columns:1fr 1fr;background:linear-gradient(135deg,#dff4ff,#eeeaff)}.vr.active{display:grid}.eye{position:relative;overflow:hidden;border-right:1px solid #ffffffaa;display:flex;align-items:center;justify-content:center;padding:12px 7px}.eye:last-child{border:0}.eye-inner{width:100%;max-width:520px;display:grid;gap:10px;transform:translate(var(--gx,0px),var(--gy,0px));transition:transform .08s linear}.eye .glass{padding:12px;border-radius:17px;background:rgba(255,255,255,.82)}.eye h2{font-size:9px;margin-bottom:7px}.eye .hero h1{font-size:clamp(16px,3vw,28px)}.eye .hero p,.eye .muted{font-size:8px}.eye .clock{font-size:clamp(18px,3.5vw,32px)}.eye .layout{grid-template-columns:1.1fr .9fr;grid-template-rows: minmax(100px,1fr) minmax(90px,.8fr);gap:7px}.eye .bookmark{min-height:48px;font-size:8px}.eye .bookmark .ico{font-size:16px}.eye .dock{display:none}.vr-label{position:absolute;top:8px;font-size:8px;letter-spacing:2px;color:#6c91ad}.vrHint{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:8px;color:#7694aa;pointer-events:none}#cursor{position:fixed;z-index:15;width:24px;height:24px;border:2px solid #238de0;border-radius:50%;display:none;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 0 15px #4ba9ff}.dragging{outline:2px solid #5caaff}@media(max-width:520px){.layout{grid-template-rows:minmax(155px,1fr) minmax(135px,.8fr);gap:9px}.glass{padding:13px;border-radius:19px}.bookmark-grid{gap:5px}.bookmark{min-height:65px}.dock{gap:5px}.dock button{padding:10px 11px;font-size:10px}}
-</style></head><body>
-<video id="camera" autoplay playsinline muted></video><canvas id="sceneCanvas"></canvas><div id="wash"></div>
-<header><div class="brand"><span>◉</span> MY VISION XR</div><div id="status">READY</div><button id="menuBtn" aria-label="ブックマーク">★</button></header>
-<main id="home"><section class="layout" id="layout">
-<article class="glass hero"><div><div class="eyebrow">SPATIAL HOME EXPERIENCE</div><h1>空間を、<br><span>ひらこう。</span></h1><p>Welcome to your personal spatial desktop.</p></div><div><div class="clock" id="time">--:--</div><div class="date" id="date">Loading...</div></div></article>
-<article class="glass"><h2>★ BOOKMARKS</h2><div class="bookmark-grid" id="bookmarkGrid"><a class="bookmark" href="https://www.youtube.com/" target="_blank" rel="noopener"><span class="ico">▶️</span>YouTube</a><a class="bookmark" href="https://www.google.com/" target="_blank" rel="noopener"><span class="ico">🔎</span>Google</a><a class="bookmark" href="https://www.wikipedia.org/" target="_blank" rel="noopener"><span class="ico">🌐</span>Wikipedia</a></div><p class="muted">よく使うサイトをすぐに開けます。</p></article>
-<article class="glass note"><h2>✦ QUICK ACCESS</h2><p>お気に入りのサイトを追加して、自分だけの空間ホームにしよう。</p><button id="manageBookmarks">ブックマークを編集</button></article>
-</section></main>
-<section class="vr" id="vrView"><div class="eye"><span class="vr-label">LEFT EYE</span><div class="eye-inner" id="leftInner"></div></div><div class="eye"><span class="vr-label">RIGHT EYE</span><div class="eye-inner" id="rightInner"></div></div><div class="vrHint">スマホを横向きにしてVRゴーグルにセット · 終了は画面下のVR終了ボタン</div></section>
-<div id="cursor"></div>
-<nav class="dock"><button class="primary" id="cameraBtn">カメラを起動</button><button id="vrBtn">VR表示</button><button id="motionBtn">傾き操作</button><button id="bookmarkBtn">★ ブックマーク</button><button id="helpBtn">使い方</button></nav>
-<div class="overlay hidden" id="bookmarkDialog"><div class="dialog"><button class="x" data-close="bookmarkDialog">✕</button><h2>★ ブックマーク</h2><p>YouTubeなど好きなサイトを追加できます。</p><div class="bookmark-form"><input id="siteName" placeholder="サイト名（例：YouTube）"><input id="siteUrl" placeholder="https://..." inputmode="url"><button class="primary" id="addBookmark">追加</button></div><div class="bookmark-list" id="bookmarkList"></div></div></div>
-<div class="overlay hidden" id="helpDialog"><div class="dialog"><button class="x" data-close="helpDialog">✕</button><h2>MY VISION XR の使い方</h2><p>1. VRゴーグルに入れる前に、スマホでこのページを開きます。</p><p>2. 「VR表示」を押すと、左右の目用に画面が分かれます。</p><p>3. スマホを横向きにしてゴーグルにセットします。</p><p>4. 「傾き操作」は対応端末・ブラウザで許可した場合に画面が少し追従します。</p><p>カメラは外の景色を見るための試験機能です。カメラ映像を使わなくてもVRホーム画面は表示できます。</p><p><b>注意：</b>これはCardboard型の簡易ステレオ表示です。Vision Proのような本格的な3D空間追跡や光学補正とは異なります。</p></div></div>
-<script type="module">
-import{FilesetResolver,HandLandmarker}from'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-const $=id=>document.getElementById(id);let vr=false,stream=null,handModel=null,tracking=false,raf=0,deviceMotion=false;
-function clock(){let d=new Date();$('time').textContent=d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'});}clock();setInterval(clock,1000);
-const layoutHTML=()=>`<section class="layout"><article class="glass hero"><div><div class="eyebrow">SPATIAL HOME EXPERIENCE</div><h1>空間を、<br><span>ひらこう。</span></h1><p>Welcome to your personal spatial desktop.</p></div><div><div class="clock">${$('time').textContent}</div><div class="date">${$('date').textContent}</div></div></article><article class="glass"><h2>★ BOOKMARKS</h2><div class="bookmark-grid">${[...$('bookmarkGrid').querySelectorAll('a')].map(a=>`<a class="bookmark" href="${a.href}" target="_blank" rel="noopener"><span class="ico">${a.querySelector('.ico')?.textContent||'🔗'}</span>${a.textContent.replace(a.querySelector('.ico')?.textContent||'','')}</a>`).join('')}</div></article><article class="glass"><h2>✦ QUICK ACCESS</h2><p class="muted">Your personal spatial desktop.</p></article></section>`;
-function setVR(on){vr=on;$('vrView').classList.toggle('active',on);$('home').style.display=on?'none':'flex';$('vrBtn').textContent=on?'VR終了':'VR表示';if(on){$('leftInner').innerHTML=layoutHTML();$('rightInner').innerHTML=layoutHTML();document.body.style.overflow='hidden';}else{document.body.style.overflow='hidden';}}
-$('vrBtn').onclick=()=>setVR(!vr);
-$('bookmarkBtn').onclick=$('manageBookmarks').onclick=$('menuBtn').onclick=()=>{$('bookmarkDialog').classList.remove('hidden');};
-$('helpBtn').onclick=()=>$('helpDialog').classList.remove('hidden');document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hidden'));
-let saved=JSON.parse(localStorage.getItem('myVisionBookmarks')||'[]');function renderBookmarks(){const grid=$('bookmarkGrid');grid.innerHTML='';const defaults=[{name:'YouTube',url:'https://www.youtube.com/',icon:'▶️'},{name:'Google',url:'https://www.google.com/',icon:'🔎'},{name:'Wikipedia',url:'https://www.wikipedia.org/',icon:'🌐'}];[...defaults,...saved].forEach(item=>{let a=document.createElement('a');a.className='bookmark';a.href=item.url;a.target='_blank';a.rel='noopener';let icon=document.createElement('span');icon.className='ico';icon.textContent=item.icon||'🔗';a.append(icon,document.createTextNode(item.name));grid.append(a);});$('bookmarkList').innerHTML='';saved.forEach((item,i)=>{let row=document.createElement('div');row.className='bookmark-row';let a=document.createElement('a');a.href=item.url;a.target='_blank';a.rel='noopener';a.textContent=item.name+' — '+item.url;let del=document.createElement('button');del.textContent='削除';del.onclick=()=>{saved.splice(i,1);localStorage.setItem('myVisionBookmarks',JSON.stringify(saved));renderBookmarks();if(vr){$('leftInner').innerHTML=layoutHTML();$('rightInner').innerHTML=layoutHTML();}};row.append(a,del);$('bookmarkList').append(row);});}
-$('addBookmark').onclick=()=>{let name=$('siteName').value.trim(),url=$('siteUrl').value.trim();try{let u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw 0;if(!name)name=u.hostname;saved.push({name,url:u.href,icon:'🔗'});localStorage.setItem('myVisionBookmarks',JSON.stringify(saved));$('siteName').value='';$('siteUrl').value='';renderBookmarks();if(vr){$('leftInner').innerHTML=layoutHTML();$('rightInner').innerHTML=layoutHTML();}}catch(e){alert('https:// または http:// から始まる正しいURLを入力してね。');}};renderBookmarks();
-$('motionBtn').onclick=async()=>{try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){let p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw Error('許可されませんでした');}window.addEventListener('deviceorientation',e=>{if(!vr)return;let gx=Math.max(-12,Math.min(12,(e.gamma||0)*.35));let gy=Math.max(-10,Math.min(10,(e.beta||0)*.18));$('leftInner').style.setProperty('--gx',(-gx-2)+'px');$('rightInner').style.setProperty('--gx',(gx+2)+'px');$('leftInner').style.setProperty('--gy',gy+'px');$('rightInner').style.setProperty('--gy',gy+'px');});deviceMotion=true;$('motionBtn').textContent='傾き操作 ON';$('status').textContent='MOTION READY';}catch(e){alert('このブラウザでは傾きセンサーを使えないか、許可されませんでした。');}};
-$('cameraBtn').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw Error('HTTPSで開いてください');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});$('camera').srcObject=stream;await $('camera').play();$('status').textContent='CAMERA READY';alert('カメラを起動しました。現在の版ではカメラ映像の背景表示は試験段階です。');}catch(e){$('status').textContent='CAMERA ERROR';alert('カメラを起動できませんでした：'+e.message);}};
-</script></body></html>
+:root {
+  --blue:#48baff;
+  --deep:#258fdb;
+  --text:#24445b;
+  --muted:#7892a5;
+  --glass:rgba(255,255,255,.76);
+  --line:rgba(255,255,255,.95);
+  --shadow:0 15px 45px rgba(67,142,190,.15);
+}
+* {box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body {
+  margin:0;
+  min-height:100vh;
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP",sans-serif;
+  background:
+    radial-gradient(circle at 15% 5%,#fff 0,transparent 35%),
+    radial-gradient(circle at 90% 15%,#b9eaff 0,transparent 40%),
+    linear-gradient(135deg,#effbff,#d9efff,#f7fcff);
+}
+button,input {font:inherit}
+button {cursor:pointer;border:0}
+.hidden {display:none!important}
+
+.background {
+  position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;
+}
+.orb {
+  position:absolute;border-radius:50%;filter:blur(5px);
+  background:radial-gradient(circle,#fff,#a9e4ff);
+  animation:float 13s ease-in-out infinite alternate;
+}
+.orb.a {width:330px;height:330px;top:-120px;left:-100px}
+.orb.b {width:400px;height:400px;right:-150px;bottom:-160px;animation-delay:-5s}
+@keyframes float {
+  from {transform:translate(0,0)}
+  to {transform:translate(25px,-25px)}
+}
+
+.glass {
+  background:var(--glass);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+  backdrop-filter:blur(25px);
+  -webkit-backdrop-filter:blur(25px);
+}
+.app {width:min(1120px,94%);margin:auto;padding:22px 0 55px}
+header {
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:25px;
+}
+.logo {display:flex;align-items:center;gap:11px}
+.logo-icon {
+  width:47px;height:47px;border-radius:17px;
+  display:grid;place-items:center;color:white;font-size:24px;
+  background:linear-gradient(135deg,#70dcff,#3999e9);
+  box-shadow:0 8px 20px #3999e944;
+}
+.logo-name {font-size:20px;font-weight:850}
+.logo-sub {font-size:9px;color:var(--muted);letter-spacing:2px}
+.header-actions {display:flex;gap:8px}
+.small-btn {
+  padding:10px 13px;border-radius:14px;
+  color:var(--text);background:#ffffffb9;border:1px solid white;
+}
+.hero {
+  padding:34px;border-radius:30px;position:relative;
+  overflow:hidden;margin-bottom:18px;
+}
+.hero:after {
+  content:"";position:absolute;width:300px;height:300px;
+  border-radius:50%;right:-110px;top:-140px;
+  background:#ffffff65;
+}
+.hero-content {position:relative;z-index:1}
+.eyebrow {font-size:11px;font-weight:850;letter-spacing:3px;color:var(--deep)}
+.hero h1 {font-size:clamp(32px,6vw,54px);line-height:1.15;letter-spacing:-2px;margin:13px 0}
+.hero p {font-size:14px;color:var(--muted);line-height:1.8;max-width:570px}
+.hero-buttons {display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.primary,.secondary {
+  padding:14px 20px;border-radius:16px;font-weight:800;
+}
+.primary {
+  color:white;background:linear-gradient(135deg,#65d4ff,#3199e6);
+  box-shadow:0 8px 20px #399ce944;
+}
+.secondary {background:white;color:var(--deep);border:1px solid #d8f1ff}
+.primary:active,.secondary:active,.small-btn:active {transform:scale(.97)}
+
+.clock {
+  display:flex;justify-content:space-between;align-items:center;
+  padding:19px 23px;border-radius:23px;margin-bottom:30px;
+}
+.clock-label {font-size:10px;letter-spacing:2px;color:var(--muted)}
+.clock-time {font-size:clamp(28px,5vw,40px);font-weight:850;font-variant-numeric:tabular-nums}
+.clock-date {font-size:12px;color:var(--muted)}
+.clock-icon {font-size:34px}
+
+.section {margin-top:32px}
+.section-head {
+  display:flex;justify-content:space-between;align-items:center;
+  gap:10px;margin-bottom:15px;
+}
+.section-title {font-size:20px;font-weight:850}
+.section-sub {font-size:11px;color:var(--muted);margin-top:4px}
+.bookmark-grid {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:13px;
+}
+.bookmark {
+  min-height:130px;padding:16px;border-radius:21px;
+  color:var(--text);text-decoration:none;position:relative;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:.2s;overflow:hidden;
+}
+.bookmark:active {transform:scale(.97)}
+.bookmark:hover {transform:translateY(-4px)}
+.bookmark-icon {
+  width:43px;height:43px;border-radius:15px;
+  background:linear-gradient(135deg,#fff,#dff5ff);
+  display:grid;place-items:center;font-size:22px;
+}
+.bookmark-name {font-size:14px;font-weight:850;margin-top:12px}
+.bookmark-url {
+  font-size:10px;color:var(--muted);overflow:hidden;
+  white-space:nowrap;text-overflow:ellipsis;margin-top:3px;
+}
+.delete-btn {
+  position:absolute;right:9px;top:9px;width:27px;height:27px;
+  border-radius:50%;background:white;color:#e46c79;
+  display:none;font-weight:bold;
+}
+.editing .delete-btn {display:block}
+.add-card {
+  min-height:130px;border-radius:21px;border:2px dashed #83c9ed;
+  background:#ffffff55;color:var(--deep);font-weight:800;
+  display:grid;place-content:center;text-align:center;gap:5px;
+}
+.add-card span {font-size:28px}
+
+.feature-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.feature {
+  padding:19px;border-radius:21px;
+}
+.feature-icon {font-size:27px;margin-bottom:10px}
+.feature-title {font-size:13px;font-weight:850}
+.feature-desc {font-size:11px;color:var(--muted);line-height:1.7;margin-top:6px}
+
+.status {
+  display:inline-flex;align-items:center;gap:7px;
+  padding:8px 12px;border-radius:30px;
+  background:#fff;color:#53829e;font-size:11px;
+}
+.dot {width:7px;height:7px;border-radius:50%;background:#50d69a}
+
+footer {text-align:center;margin-top:38px;color:#89a5b7;font-size:10px}
+
+/* モーダル */
+.modal {
+  position:fixed;inset:0;z-index:30;display:none;
+  align-items:center;justify-content:center;padding:16px;
+  background:#24445b55;backdrop-filter:blur(10px);
+}
+.modal.show {display:flex}
+.modal-box {
+  width:min(430px,100%);padding:25px;border-radius:26px;
+  background:#faffff;box-shadow:0 20px 70px #17415d33;
+}
+.modal-title {font-size:21px;font-weight:850;margin-bottom:18px}
+.field {margin-bottom:14px}
+.field label {display:block;font-size:12px;font-weight:800;margin-bottom:7px}
+.field input {
+  width:100%;padding:13px;border:1px solid #d8edf8;
+  border-radius:12px;outline:none;background:white;color:var(--text);
+}
+.field input:focus {border-color:var(--blue)}
+.modal-actions {display:flex;gap:9px;margin-top:18px}
+.modal-actions button {flex:1}
+
+/* 内蔵ブラウザ */
+.viewer {
+  position:fixed;inset:0;z-index:40;display:none;
+  background:linear-gradient(135deg,#eafaff,#d7edff);
+  flex-direction:column;
+}
+.viewer.show {display:flex}
+.viewer-bar {
+  min-height:60px;padding:9px 13px;display:flex;align-items:center;
+  gap:8px;background:#ffffffd9;backdrop-filter:blur(20px);
+  border-bottom:1px solid #fff;
+}
+.viewer-title {
+  flex:1;min-width:0;font-size:13px;font-weight:800;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.viewer-bar button {
+  padding:10px 13px;border-radius:12px;background:#e8f7ff;color:#277eae;
+  font-weight:800;white-space:nowrap;
+}
+.viewer-frame {border:0;width:100%;height:100%;background:white;flex:1}
+.viewer-note {
+  padding:8px;text-align:center;background:#ffffffd9;
+  color:var(--muted);font-size:10px;
+}
+
+/* YouTubeプレイヤー */
+.player {
+  position:fixed;inset:0;z-index:45;display:none;
+  flex-direction:column;background:#071522;
+}
+.player.show {display:flex}
+.player-bar {
+  height:58px;flex-shrink:0;padding:8px 12px;
+  display:flex;align-items:center;gap:10px;
+  background:#102b40;color:white;
+}
+.player-bar strong {flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.player-bar button {
+  padding:10px 13px;border-radius:12px;background:#244b66;color:white;
+}
+.player-content {flex:1;display:grid;place-items:center;min-height:0}
+.video-wrap {width:100%;aspect-ratio:16/9;background:black}
+.video-wrap iframe {width:100%;height:100%;border:0}
+.player-hint {color:#a8c9dc;text-align:center;font-size:11px;padding:12px}
+
+/* VR */
+body.vr-mode {background:#000;overflow:hidden}
+body.vr-mode .app,body.vr-mode .background {display:none}
+body.vr-mode #vrStage {display:flex}
+#vrStage {
+  display:none;position:fixed;inset:0;background:#000;
+  color:white;overflow:hidden;
+}
+.vr-top {
+  position:absolute;z-index:5;top:8px;left:0;right:0;
+  display:flex;justify-content:center;gap:8px;
+}
+.vr-top button {
+  padding:9px 14px;border-radius:20px;
+  background:#ffffffd9;color:#183b52;font-weight:800;font-size:12px;
+}
+.vr-eyes {display:flex;width:100%;height:100%;gap:3px;padding:0 3px}
+.vr-eye {
+  flex:1;min-width:0;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at center,#19394c,#000 75%);
+}
+.vr-eye iframe {width:100%;height:100%;border:0;background:#000}
+.vr-eye .vr-home {
+  width:100%;height:100%;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;text-align:center;padding:10px;
+  background:radial-gradient(circle at 50% 30%,#285d7b,#071522 75%);
+}
+.vr-home h2 {font-size:clamp(16px,3vw,30px);margin:10px 0}
+.vr-home p {font-size:clamp(9px,1.5vw,14px);color:#b8d9eb}
+.vr-home .vr-clock {font-size:clamp(20px,4vw,42px);font-weight:850}
+.vr-home button {
+  margin-top:12px;padding:9px 12px;border-radius:15px;
+  background:#66caff;color:#08334d;font-weight:850;
+  font-size:clamp(9px,1.5vw,13px);
+}
+.vr-home .vr-links {display:flex;flex-wrap:wrap;justify-content:center;gap:5px}
+.vr-home .vr-links button {margin:3px}
+body.vr-mode .vr-top {display:flex}
+
+/* スマホ */
+@media(max-width:650px) {
+  .app {width:92%;padding-top:15px}
+  .hero {padding:25px 21px}
+  .hero h1 {font-size:36px}
+  .feature-grid {grid-template-columns:1fr}
+  .clock {padding:17px}
+  .logo-name {font-size:17px}
+  .header-actions .small-btn {padding:9px}
+}
+</style>
+</head>
+
+<body>
+<div class="background">
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+</div>
+
+<main class="app" id="home">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">◈</div>
+      <div>
+        <div class="logo-name">My Vision XR</div>
+        <div class="logo-sub">YOUR PERSONAL XR SPACE</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="small-btn" onclick="toggleEdit()">編集</button>
+      <button class="small-btn" onclick="openSettings()">⚙</button>
+    </div>
+  </header>
+
+  <section class="hero glass">
+    <div class="hero-content">
+      <div class="eyebrow">WELCOME TO YOUR XR WORLD</div>
+      <h1>新しい世界へ。</h1>
+      <p>
+        My Vision XRは、スマートフォンから楽しめる
+        あなた専用のXRホーム空間です。
+        お気に入りのサイトや動画を、ひとつの画面にまとめよう。
+      </p>
+      <div class="hero-buttons">
+        <button class="primary" onclick="startVR()">◉ VRモードを開始</button>
+        <button class="secondary" onclick="openYouTubeInput()">▶ 動画を見る</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="clock glass">
+    <div>
+      <div class="clock-label">CURRENT TIME</div>
+      <div class="clock-time" id="clock">00:00:00</div>
+      <div class="clock-date" id="date">----</div>
+    </div>
+    <div class="clock-icon">☀️</div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">ブックマーク</div>
+        <div class="section-sub">お気に入りのサイトをアプリ内で開こう</div>
+      </div>
+      <button class="small-btn" onclick="openAddModal()">＋ 追加</button>
+    </div>
+    <div class="bookmark-grid" id="bookmarkGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <div>
+        <div class="section-title">XR FEATURES</div>
+        <div class="section-sub">My Vision XRの機能</div>
+      </div>
+    </div>
+    <div class="feature-grid">
+      <div class="feature glass">
+        <div class="feature-icon">🥽</div>
+        <div class="feature-title">VR表示</div>
+        <div class="feature-desc">左右2画面でスマホ用VRゴーグルに対応。</div>
+      </div>
+      <div class="feature glass">
+        <div class="feature-icon">▶️</div>
+        <div class="feature-title">動画プレイヤー</div>
+        <div class="feature-desc">対応するYouTube動画をアプリ内で再生。</div>
+      </div>
+      <div class="feature glass">
+        <div class="feature-icon">🌐</div>
+        <div class="feature-title">内蔵ブラウザ</div>
+        <div class="feature-desc">対応サイトをアプリの画面内で表示。</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>MY VISION XR · PERSONAL XR EXPERIENCE</footer>
+</main>
+
+<!-- ブックマーク追加 -->
+<div class="modal" id="addModal">
+  <div class="modal-box">
+    <div class="modal-title">ブックマークを追加</div>
+    <div class="field">
+      <label>サイト名</label>
+      <input id="newName" placeholder="例：お気に入りサイト">
+    </div>
+    <div class="field">
+      <label>URL</label>
+      <input id="newUrl" placeholder="https://example.com">
+    </div>
+    <div class="field">
+      <label>アイコン（絵文字）</label>
+      <input id="newIcon" placeholder="🌐" maxlength="5">
+    </div>
+    <div class="modal-actions">
+      <button class="secondary" onclick="closeModal('addModal')">キャンセル</button>
+      <button class="primary" onclick="addBookmark()">追加する</button>
+    </div>
+  </div>
+</div>
+
+<!-- 設定 -->
+<div class="modal" id="settingsModal">
+  <div class="modal-box">
+    <div class="modal-title">⚙ 設定</div>
+    <p style="font-size:13px;color:#7892a5;line-height:1.8">
+      iPhoneでVRモードを使うときは、ジャイロの使用許可を求められる場合があります。
+      Safariの設定や端末の対応状況によって動作が異なります。
+    </p>
+    <div class="modal-actions">
+      <button class="secondary" onclick="closeModal('settingsModal')">閉じる</button>
+      <button class="primary" onclick="requestMotion()">ジャイロを許可</button>
+    </div>
+  </div>
+</div>
+
+<!-- 内蔵ブラウザ -->
+<div class="viewer" id="viewer">
+  <div class="viewer-bar">
+    <button onclick="closeViewer()">← 戻る</button>
+    <div class="viewer-title" id="viewerTitle">サイト</div>
+    <button onclick="openCurrentExternal()">外部</button>
+  </div>
+  <iframe class="viewer-frame" id="siteFrame"
+    title="My Vision XR 内蔵ブラウザ"
+    allow="fullscreen; autoplay; encrypted-media; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div class="viewer-note">
+    サイトによっては、セキュリティ設定によりアプリ内表示に対応していません。
+  </div>
+</div>
+
+<!-- YouTubeプレイヤー -->
+<div class="player" id="player">
+  <div class="player-bar">
+    <button onclick="closePlayer()">← 戻る</button>
+    <strong id="playerTitle">動画プレイヤー</strong>
+    <button onclick="openCurrentExternal()">外部</button>
+  </div>
+  <div class="player-content">
+    <div class="video-wrap">
+      <iframe id="youtubeFrame"
+        title="YouTube動画プレイヤー"
+        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </div>
+  <div class="player-hint">
+    YouTubeの操作ボタンから再生・一時停止できます。
+  </div>
+</div>
+
+<!-- VR画面 -->
+<div id="vrStage">
+  <div class="vr-top">
+    <button onclick="exitVR()">✕ VRを終了</button>
+    <button onclick="openYouTubeInput()">▶ 動画</button>
+  </div>
+  <div class="vr-eyes">
+    <div class="vr-eye" id="leftEye"></div>
+    <div class="vr-eye" id="rightEye"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================
+   基本設定
+========================================= */
+
+const DEFAULT_BOOKMARKS = [
+  {name:"YouTube",url:"https://www.youtube.com",icon:"▶️"},
+  {name:"Google",url:"https://www.google.com",icon:"🔎"},
+  {name:"Wikipedia",url:"https://www.wikipedia.org",icon:"📚"},
+  {name:"検索",url:"https://www.google.com",icon:"🌐"}
+];
+
+let bookmarks = loadBookmarks();
+let editing = false;
+let currentExternalUrl = "";
+let currentVideoId = "";
+let vrMode = false;
+let motionEnabled = false;
+let currentPitch = 0;
+let currentYaw = 0;
+
+/* =========================================
+   時計
+========================================= */
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString("ja-JP");
+  document.getElementById("date").textContent =
+    now.toLocaleDateString("ja-JP",{
+      year:"numeric",month:"long",day:"numeric",weekday:"long"
+    });
+}
+updateClock();
+setInterval(updateClock,1000);
+
+/* =========================================
+   ブックマーク保存
+========================================= */
+
+function loadBookmarks() {
+  try {
+    const saved = localStorage.getItem("myVisionXR_bookmarks");
+    return saved ? JSON.parse(saved) : [...DEFAULT_BOOKMARKS];
+  } catch(e) {
+    return [...DEFAULT_BOOKMARKS];
+  }
+}
+
+function saveBookmarks() {
+  localStorage.setItem("myVisionXR_bookmarks",JSON.stringify(bookmarks));
+}
+
+function renderBookmarks() {
+  const grid = document.getElementById("bookmarkGrid");
+  grid.innerHTML = "";
+
+  bookmarks.forEach((item,index) => {
+    const card = document.createElement("div");
+    card.className = "bookmark glass";
+
+    const icon = document.createElement("div");
+    icon.className = "bookmark-icon";
+    icon.textContent = item.icon || "🌐";
+
+    const name = document.createElement("div");
+    name.className = "bookmark-name";
+    name.textContent = item.name;
+
+    const url = document.createElement("div");
+    url.className = "bookmark-url";
+    url.textContent = item.url;
+
+    const info = document.createElement("div");
+    info.append(icon,name,url);
+    card.append(info);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-btn";
+    deleteButton.textContent = "×";
+    deleteButton.onclick = (event) => {
+      event.stopPropagation();
+      deleteBookmark(index);
+    };
+    card.append(deleteButton);
+
+    card.onclick = () => {
+      if(editing) return;
+      openSite(item.url,item.name);
+    };
+
+    grid.append(card);
+  });
+
+  const add = document.createElement("button");
+  add.className = "add-card";
+  add.innerHTML = "<span>＋</span>サイトを追加";
+  add.onclick = openAddModal;
+  grid.append(add);
+
+  grid.classList.toggle("editing",editing);
+}
+
+function toggleEdit() {
+  editing = !editing;
+  renderBookmarks();
+}
+
+function deleteBookmark(index) {
+  if(!confirm("このブックマークを削除しますか？")) return;
+  bookmarks.splice(index,1);
+  saveBookmarks();
+  renderBookmarks();
+}
+
+function openAddModal() {
+  document.getElementById("addModal").classList.add("show");
+}
+
+function addBookmark() {
+  const name = document.getElementById("newName").value.trim();
+  let url = document.getElementById("newUrl").value.trim();
+  const icon = document.getElementById("newIcon").value.trim() || "🌐";
+
+  if(!name || !url) {
+    alert("サイト名とURLを入力してください。");
+    return;
+  }
+
+  if(!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+  try {
+    const parsed = new URL(url);
+    if(!["http:","https:"].includes(parsed.protocol)) throw new Error();
+  } catch(e) {
+    alert("正しいURLを入力してください。");
+    return;
+  }
+
+  bookmarks.push({name,url,icon});
+  saveBookmarks();
+  renderBookmarks();
+
+  document.getElementById("newName").value = "";
+  document.getElementById("newUrl").value = "";
+  document.getElementById("newIcon").value = "";
+  closeModal("addModal");
+}
+
+/* =========================================
+   サイトをアプリ内で開く
+========================================= */
+
+function openSite(url,name="サイト") {
+  const videoId = getYouTubeId(url);
+
+  if(videoId) {
+    openVideo(videoId,name);
+    return;
+  }
+
+  currentExternalUrl = url;
+  document.getElementById("viewerTitle").textContent = name;
+  document.getElementById("siteFrame").src = url;
+  document.getElementById("viewer").classList.add("show");
+}
+
+function closeViewer() {
+  document.getElementById("viewer").classList.remove("show");
+  document.getElementById("siteFrame").src = "about:blank";
+}
+
+function openCurrentExternal() {
+  if(!currentExternalUrl) return;
+  window.open(currentExternalUrl,"_blank","noopener");
+}
+
+/* =========================================
+   YouTube URLの判定
+========================================= */
+
+function getYouTubeId(value) {
+  try {
+    const u = new URL(value);
+    const host = u.hostname.replace(/^www\./,"");
+
+    if(host === "youtu.be") {
+      return u.pathname.split("/").filter(Boolean)[0] || null;
+    }
+
+    if(host.endsWith("youtube.com") || host === "youtube-nocookie.com") {
+      if(u.pathname === "/watch") return u.searchParams.get("v");
+      const parts = u.pathname.split("/").filter(Boolean);
+      if(["embed","shorts","live"].includes(parts[0])) return parts[1] || null;
+    }
+  } catch(e) {}
+
+  return null;
+}
+
+/* =========================================
+   YouTube動画プレイヤー
+========================================= */
+
+function openYouTubeInput() {
+  const value = prompt("YouTubeの動画URLを入力してください。");
+  if(!value) return;
+
+  const id = getYouTubeId(value);
+  if(!id) {
+    alert("YouTubeの動画URLを確認してください。");
+    return;
+  }
+
+  openVideo(id,"YouTube動画");
+}
+
+function openVideo(id,title="YouTube") {
+  currentVideoId = id;
+  currentExternalUrl = "https://www.youtube.com/watch?v=" + encodeURIComponent(id);
+
+  document.getElementById("playerTitle").textContent = title;
+  document.getElementById("youtubeFrame").src =
+    "https://www.youtube-nocookie.com/embed/" +
+    encodeURIComponent(id) +
+    "?playsinline=1&rel=0&autoplay=1";
+
+  document.getElementById("player").classList.add("show");
+}
+
+function closePlayer() {
+  document.getElementById("player").classList.remove("show");
+  document.getElementById("youtubeFrame").src = "about:blank";
+  currentVideoId = "";
+}
+
+/* =========================================
+   モーダル
+========================================= */
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("show");
+}
+
+function openSettings() {
+  document.getElementById("settingsModal").classList.add("show");
+}
+
+/* =========================================
+   ジャイロ
+========================================= */
+
+async function requestMotion() {
+  try {
+    if(typeof DeviceOrientationEvent !== "undefined" &&
+       typeof DeviceOrientationEvent.requestPermission === "function") {
+      const result = await DeviceOrientationEvent.requestPermission();
+      if(result !== "granted") {
+        alert("ジャイロの使用が許可されませんでした。");
+        return;
+      }
+    }
+
+    window.addEventListener("deviceorientation",handleOrientation,true);
+    motionEnabled = true;
+    alert("ジャイロを有効にしました。");
+    closeModal("settingsModal");
+  } catch(e) {
+    alert("この端末またはブラウザではジャイロを利用できません。");
+  }
+}
+
+function handleOrientation(event) {
+  if(event.beta !== null) currentPitch = event.beta;
+  if(event.gamma !== null) currentYaw = event.gamma;
+}
+
+/* =========================================
+   VRホーム画面
+========================================= */
+
+function makeVRHome() {
+  const links = bookmarks.slice(0,6).map((item,index) =>
+    `<button onclick="vrOpenBookmark(${index})">${escapeHTML(item.icon)} ${escapeHTML(item.name)}</button>`
+  ).join("");
+
+  return `
+    <div class="vr-home">
+      <div style="font-size:clamp(12px,2vw,20px);letter-spacing:3px;color:#8bdcff">
+        MY VISION XR
+      </div>
+      <h2>WELCOME</h2>
+      <div class="vr-clock" id="vrClock">00:00</div>
+      <p>YOUR PERSONAL XR SPACE</p>
+      <div class="vr-links">${links}</div>
+      <button onclick="openYouTubeInput()">▶ YouTube動画を開く</button>
+    </div>
+  `;
+}
+
+function vrOpenBookmark(index) {
+  const item = bookmarks[index];
+  if(!item) return;
+  exitVR();
+  openSite(item.url,item.name);
+}
+
+function startVR() {
+  if(!document.fullscreenElement) {
+    const target = document.documentElement;
+    if(target.requestFullscreen) {
+      target.requestFullscreen().catch(()=>{});
+    }
+  }
+
+  vrMode = true;
+  document.body.classList.add("vr-mode");
+
+  document.getElementById("leftEye").innerHTML = makeVRHome();
+  document.getElementById("rightEye").innerHTML = makeVRHome();
+
+  updateVRClock();
+}
+
+function updateVRClock() {
+  const el = document.getElementById("vrClock");
+  if(el) {
+    el.textContent = new Date().toLocaleTimeString("ja-JP",{
+      hour:"2-digit",minute:"2-digit"
+    });
+  }
+}
+setInterval(updateVRClock,1000);
+
+function exitVR() {
+  vrMode = false;
+  document.body.classList.remove("vr-mode");
+
+  if(document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(()=>{});
+  }
+}
+
+/* =========================================
+   安全な文字表示
+========================================= */
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g,char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+/* =========================================
+   初期化
+========================================= */
+
+renderBookmarks();
+
+document.addEventListener("keydown",event => {
+  if(event.key === "Escape") {
+    closeViewer();
+    closePlayer();
+    closeModal("addModal");
+    closeModal("settingsModal");
+    if(vrMode) exitVR();
+  }
+});
+</script>
+</body>
+</html>
